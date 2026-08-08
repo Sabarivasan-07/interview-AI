@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DATABASE_PATH=/app/data/agent.sqlite
+      - AUTONOMY_INTERVAL_MINUTES=45
+      - INITIAL_CYCLE_DELAY_SECONDS=20
+      - MAX_CANDIDATES_PER_CYCLE=5
+      - MAX_LLM_CANDIDATES=3
+      - MAX_POSTS_PER_CYCLE=1
+      - MIN_POST_INTERVAL_HOURS=2
+      - FEED_TIMEOUT_MS=10000
+      - MOCK_LLM=true
+      - LLM_PROVIDER=
+      - LLM_API_KEY=
+      - LLM_MODEL=
+    volumes:
+      - vector-data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  vector-data:
